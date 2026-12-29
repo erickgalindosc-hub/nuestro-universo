@@ -14,7 +14,13 @@ import {
   Images,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { apiGet, apiPost, apiPatch, apiDelete } from '../services/api'
+import {
+  apiGet,
+  apiPost,
+  apiPatch,
+  apiDelete,
+  apiUpload,
+} from '../services/api'
 
 interface Memory {
   id: string
@@ -33,6 +39,22 @@ interface MemoryForm {
   description: string
   place: string
   happened_at: string
+}
+
+interface Photo {
+  id: string
+  memory_id: string
+  uploaded_by_id: string
+  original_filename: string
+  mime_type: string
+  size_bytes: number
+  uploaded_at: string
+  url: string
+}
+
+interface PhotoPreview {
+  file: File
+  url: string
 }
 
 function getCurrentDateTime() {
@@ -57,6 +79,16 @@ export default function MemoriesPage() {
   const [error, setError] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [editingMemory, setEditingMemory] = useState<Memory | null>(null)
+  const [photosByMemory, setPhotosByMemory] = useState<
+    Record<string, Photo[]>
+  >({})
+  const [selectedFiles, setSelectedFiles] =
+    useState<PhotoPreview[]>([])
+  const [uploadingPhotos, setUploadingPhotos] = useState(false)
+  const [selectedMemory, setSelectedMemory] =
+    useState<Memory | null>(null)
+  const [viewingPhoto, setViewingPhoto] =
+    useState<Photo | null>(null)
 
   const [form, setForm] = useState<MemoryForm>({
     title: '',
@@ -77,6 +109,9 @@ export default function MemoriesPage() {
       setError('')
       const data = await apiGet<Memory[]>('/memories', token)
       setMemories(data)
+      await Promise.all(
+        data.map((memory) => loadPhotos(memory.id))
+      )
     } catch (err) {
       setError(
         err instanceof Error
@@ -87,9 +122,39 @@ export default function MemoriesPage() {
       setLoading(false)
     }
   }
+  async function loadPhotos(memoryId: string) {
+    const token = sessionStorage.getItem('access_token')
+
+    if (!token) {
+      navigate('/login')
+      return
+    }
+
+    try {
+      const data = await apiGet<Photo[]>(
+        `/memories/${memoryId}/photos`,
+        token
+      )
+
+      setPhotosByMemory((current) => ({
+        ...current,
+        [memoryId]: data,
+      }))
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'No pudimos cargar las fotografías.'
+      )
+    }
+  }
 
   useEffect(() => {
-    loadMemories()
+    async function loadAll() {
+      await loadMemories()
+    }
+
+    void loadAll()
   }, [])
 
   function openCreateForm() {
@@ -188,6 +253,105 @@ export default function MemoriesPage() {
           ? err.message
           : 'No pudimos eliminar el recuerdo.'
       )
+    }
+  }
+
+  function handlePhotoSelection(
+    memory: Memory,
+    files: FileList | null
+  ) {
+    if (!files) return
+
+    const selected = Array.from(files)
+
+    if (selected.length > 10) {
+      setError('Puedes seleccionar máximo 10 fotografías a la vez.')
+      return
+    }
+
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+    ]
+
+    for (const file of selected) {
+      if (!allowedTypes.includes(file.type)) {
+        setError('Solo puedes subir imágenes JPG, PNG o WEBP.')
+        return
+      }
+
+      if (file.size > 8 * 1024 * 1024) {
+        setError('Cada fotografía debe pesar máximo 8 MB.')
+        return
+      }
+    }
+
+    selectedFiles.forEach((item) =>
+      URL.revokeObjectURL(item.url)
+    )
+
+    setError('')
+    setSelectedMemory(memory)
+    setSelectedFiles(
+      selected.map((file) => ({
+        file,
+        url: URL.createObjectURL(file),
+      }))
+    )
+  }
+
+  function cancelPhotoSelection() {
+    selectedFiles.forEach((item) =>
+      URL.revokeObjectURL(item.url)
+    )
+    setSelectedFiles([])
+    setSelectedMemory(null)
+  }
+
+  async function uploadSelectedPhotos() {
+    if (!selectedMemory || selectedFiles.length === 0) return
+
+    const token = sessionStorage.getItem('access_token')
+
+    if (!token) {
+      navigate('/login')
+      return
+    }
+
+    setUploadingPhotos(true)
+    setError('')
+
+    try {
+      const files = selectedFiles.map((item) => item.file)
+
+      const uploaded = await apiUpload<Photo[]>(
+        `/memories/${selectedMemory.id}/photos`,
+        files,
+        token
+      )
+
+      setPhotosByMemory((current) => ({
+        ...current,
+        [selectedMemory.id]: [
+          ...(current[selectedMemory.id] || []),
+          ...uploaded,
+        ],
+      }))
+
+      selectedFiles.forEach((item) =>
+        URL.revokeObjectURL(item.url)
+      )
+      setSelectedFiles([])
+      setSelectedMemory(null)
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'No pudimos subir las fotografías.'
+      )
+    } finally {
+      setUploadingPhotos(false)
     }
   }
 
@@ -294,7 +458,43 @@ export default function MemoriesPage() {
                     </span>
                   )}
 
+                  {(photosByMemory[memory.id]?.length || 0) > 0 && (
+                    <div className="memory-photo-strip">
+                      {photosByMemory[memory.id].map(
+                        (photo) => (
+                          <button
+                            key={photo.id}
+                            type="button"
+                            onClick={() => setViewingPhoto(photo)}
+                          >
+                            <img
+                              src={photo.url}
+                              alt={photo.original_filename}
+                            />
+                          </button>
+                        )
+                      )}
+                    </div>
+                  )}
+
                   <div className="memory-card-actions">
+                    <label className="memory-photo-button">
+                      <Images size={16} />
+                      Agregar fotos
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        onChange={(event) => {
+                          handlePhotoSelection(
+                            memory,
+                            event.target.files
+                          )
+                          event.target.value = ''
+                        }}
+                      />
+                    </label>
+
                     <button
                       onClick={() => openEditForm(memory)}
                     >
@@ -420,6 +620,193 @@ export default function MemoriesPage() {
               </button>
             </form>
           </section>
+        </div>
+      )}
+
+      {selectedFiles.length > 0 && selectedMemory && (
+        <div className="memory-modal-overlay">
+          <section className="memory-modal photo-modal">
+            <button
+              className="memory-modal-close"
+              onClick={cancelPhotoSelection}
+              aria-label="Cancelar selección"
+            >
+              <X size={21} />
+            </button>
+
+            <span className="memories-eyebrow">
+              <Images size={15} />
+              NUEVAS FOTOGRAFÍAS
+            </span>
+
+            <h2>Fotos para {selectedMemory.title}</h2>
+
+            <div className="photo-preview-grid">
+              {selectedFiles.map((item) => (
+                <img
+                  key={item.url}
+                  src={item.url}
+                  alt={item.file.name}
+                />
+              ))}
+            </div>
+
+            <button
+              className="memories-create-button memory-submit"
+              type="button"
+              disabled={uploadingPhotos}
+              onClick={uploadSelectedPhotos}
+            >
+              {uploadingPhotos ? (
+                <LoaderCircle
+                  size={18}
+                  className="memories-spinner"
+                />
+              ) : (
+                <Plus size={18} />
+              )}
+              {uploadingPhotos
+                ? 'Subiendo fotografías...'
+                : 'Subir fotografías'}
+            </button>
+          </section>
+        </div>
+      )}
+
+      {viewingPhoto && (
+        <div
+          className="memory-modal-overlay"
+          onClick={() => setViewingPhoto(null)}
+        >
+          <section
+            className="photo-viewer"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              className="memory-modal-close"
+              onClick={() => setViewingPhoto(null)}
+              aria-label="Cerrar fotografía"
+            >
+              <X size={21} />
+            </button>
+            <img
+              src={viewingPhoto.url}
+              alt={viewingPhoto.original_filename}
+            />
+          </section>
+        </div>
+      )}
+            {selectedMemory && (
+        <div className="memory-modal-overlay">
+          <section className="memory-modal">
+            <button
+              className="memory-modal-close"
+              onClick={() => {
+                selectedFiles.forEach((item) =>
+                  URL.revokeObjectURL(item.url)
+                )
+                setSelectedFiles([])
+                setSelectedMemory(null)
+              }}
+              aria-label="Cerrar galería"
+            >
+              <X size={21} />
+            </button>
+
+            <span className="memories-eyebrow">
+              <Images size={15} />
+              NUESTRAS FOTOGRAFÍAS
+            </span>
+
+            <h2>Agregar fotografías</h2>
+
+            <p>
+              Selecciona los momentos que quieres guardar en:
+              {' '}
+              <strong>{selectedMemory.title}</strong>
+            </p>
+
+            <label htmlFor="memory-photos">
+              Seleccionar imágenes
+            </label>
+
+            <input
+              id="memory-photos"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              onChange={(event) =>
+                handlePhotoSelection(
+                  selectedMemory,
+                  event.currentTarget.files
+                )
+              }
+            />
+
+            {selectedFiles.length > 0 && (
+              <>
+                <div className="memory-photo-preview">
+                  {selectedFiles.map((item, index) => (
+                    <img
+                      key={`${item.file.name}-${index}`}
+                      src={item.url}
+                      alt={item.file.name}
+                    />
+                  ))}
+                </div>
+
+                <p>
+                  {selectedFiles.length} fotografía(s) seleccionada(s).
+                </p>
+              </>
+            )}
+
+            {error && (
+              <div className="memories-error">{error}</div>
+            )}
+
+            <button
+              className="memories-create-button memory-submit"
+              onClick={uploadSelectedPhotos}
+              disabled={
+                uploadingPhotos || selectedFiles.length === 0
+              }
+            >
+              {uploadingPhotos ? (
+                <LoaderCircle
+                  size={18}
+                  className="memories-spinner"
+                />
+              ) : (
+                <Images size={18} />
+              )}
+
+              {uploadingPhotos
+                ? 'Subiendo fotografías...'
+                : 'Guardar fotografías'}
+            </button>
+          </section>
+        </div>
+      )}
+
+      {viewingPhoto && (
+        <div
+          className="memory-photo-lightbox"
+          onClick={() => setViewingPhoto(null)}
+        >
+          <button
+            className="memory-modal-close"
+            onClick={() => setViewingPhoto(null)}
+            aria-label="Cerrar fotografía"
+          >
+            <X size={24} />
+          </button>
+
+          <img
+            src={viewingPhoto.url}
+            alt={viewingPhoto.original_filename}
+            onClick={(event) => event.stopPropagation()}
+          />
         </div>
       )}
     </main>

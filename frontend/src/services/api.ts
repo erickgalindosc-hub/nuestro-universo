@@ -90,3 +90,33 @@ export async function apiDelete(
     throw new Error(error.detail || 'Error al eliminar')
   }
 }
+
+
+export async function apiUpload<T>(
+  path: string,
+  files: File[],
+  token?: string
+): Promise<T> {
+  const formData = new FormData()
+
+  files.forEach((file) => {
+    formData.append('files', file)
+  })
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    headers: {
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    body: formData,
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    throw new Error(
+      error.detail || 'No se pudieron subir las fotografías.'
+    )
+  }
+
+  return response.json() as Promise<T>
+}
