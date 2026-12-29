@@ -571,6 +571,47 @@ input {
   border-radius: 10px;
 }
 
+.photo-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff20;
+  border-radius: 50%;
+  background: #0b0710cc;
+  color: #f8f2ff;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.photo-carousel-arrow:hover {
+  background: #8b45c5;
+  transform: translateY(-50%) scale(1.05);
+}
+
+.photo-carousel-prev {
+  left: 24px;
+}
+
+.photo-carousel-next {
+  right: 24px;
+}
+
+.photo-carousel-counter {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #0b0710cc;
+  color: #f8f2ff;
+  font-size: 0.78rem;
+  transform: translateX(-50%);
+}
+
 @media (max-width: 900px) {
    .memories-grid {
      grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -607,6 +648,19 @@ input {
 
    .memory-modal {
      padding: 30px 22px;
+   }
+
+   .photo-carousel-arrow {
+     width: 38px;
+     height: 38px;
+   }
+
+   .photo-carousel-prev {
+     left: 12px;
+   }
+
+   .photo-carousel-next {
+     right: 12px;
    }
 }
 
@@ -1527,4 +1581,41 @@ input {
     max-width: 100%;
     max-height: 80vh;
   }
+}
+.memory-photo-item {
+  position: relative;
+  min-width: 0;
+}
+
+.memory-photo-item img {
+  display: block;
+}
+
+.memory-photo-date {
+  display: block;
+  margin-top: 7px;
+  color: #bba8c5;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.memory-photo-delete {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  background: rgba(35, 12, 48, 0.9);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.memory-photo-delete:hover {
+  background: #b4235a;
+  transform: scale(1.1);
 }

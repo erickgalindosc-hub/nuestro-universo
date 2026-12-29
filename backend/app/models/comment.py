@@ -59,5 +59,5 @@ class Comment(Base):
     )
 
     author: Mapped["User"] = relationship(
-        back_populates="comments"
-    )
+    back_populates="comments"
+)

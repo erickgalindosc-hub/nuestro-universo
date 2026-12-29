@@ -1,6 +1,7 @@
 """Endpoints para administrar las fotografías de los recuerdos."""
 
 import uuid
+import logging
 from pathlib import Path
 
 from fastapi import (
@@ -24,6 +25,7 @@ from app.schemas.photo import PhotoResponse
 
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 BUCKET_NAME = "recuerdos"
 MAX_FILE_SIZE = 8 * 1024 * 1024
@@ -157,8 +159,10 @@ async def upload_photos(
             supabase.storage.from_(BUCKET_NAME).upload(
                 storage_key,
                 content,
-                content_type=mime_type,
-                upsert=False,
+                file_options={
+                    "content-type": mime_type,
+                    "upsert": "false",
+                },
             )
             uploaded_keys.append(storage_key)
 
@@ -186,6 +190,10 @@ async def upload_photos(
         raise
 
     except Exception as exc:
+        logger.exception(
+            "Error al subir fotografías para el recuerdo %s",
+            memory_id,
+        )
         db.rollback()
         if uploaded_keys:
             try:

@@ -12,6 +12,8 @@ import {
   LoaderCircle,
   Sparkles,
   Images,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -87,8 +89,11 @@ export default function MemoriesPage() {
   const [uploadingPhotos, setUploadingPhotos] = useState(false)
   const [selectedMemory, setSelectedMemory] =
     useState<Memory | null>(null)
-  const [viewingPhoto, setViewingPhoto] =
-    useState<Photo | null>(null)
+  const [viewingPhotos, setViewingPhotos] =
+    useState<Photo[]>([])
+  const [viewingPhotoIndex, setViewingPhotoIndex] = useState(0)
+  const viewingPhoto =
+    viewingPhotos[viewingPhotoIndex] ?? null
 
   const [form, setForm] = useState<MemoryForm>({
     title: '',
@@ -156,6 +161,34 @@ export default function MemoriesPage() {
 
     void loadAll()
   }, [])
+
+  useEffect(() => {
+    if (viewingPhotos.length === 0) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setViewingPhotos([])
+        setViewingPhotoIndex(0)
+      }
+
+      if (event.key === 'ArrowLeft') {
+        setViewingPhotoIndex((current) =>
+          (current - 1 + viewingPhotos.length) %
+          viewingPhotos.length
+        )
+      }
+
+      if (event.key === 'ArrowRight') {
+        setViewingPhotoIndex((current) =>
+          (current + 1) % viewingPhotos.length
+        )
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () =>
+      document.removeEventListener('keydown', handleKeyDown)
+  }, [viewingPhotos.length])
 
   function openCreateForm() {
     setEditingMemory(null)
@@ -309,6 +342,29 @@ export default function MemoriesPage() {
     setSelectedMemory(null)
   }
 
+  function openPhotoViewer(photos: Photo[], index: number) {
+    setViewingPhotos(photos)
+    setViewingPhotoIndex(index)
+  }
+
+  function closePhotoViewer() {
+    setViewingPhotos([])
+    setViewingPhotoIndex(0)
+  }
+
+  function showPreviousPhoto() {
+    setViewingPhotoIndex((current) =>
+      (current - 1 + viewingPhotos.length) %
+      viewingPhotos.length
+    )
+  }
+
+  function showNextPhoto() {
+    setViewingPhotoIndex((current) =>
+      (current + 1) % viewingPhotos.length
+    )
+  }
+
   async function uploadSelectedPhotos() {
     if (!selectedMemory || selectedFiles.length === 0) return
 
@@ -354,6 +410,41 @@ export default function MemoriesPage() {
       setUploadingPhotos(false)
     }
   }
+  async function handleDeletePhoto(photo: Photo) {
+  const confirmed = window.confirm(
+    '¿Seguro que quieres eliminar esta fotografía?'
+  )
+
+  if (!confirmed) return
+
+  const token = sessionStorage.getItem('access_token')
+
+  if (!token) {
+    navigate('/login')
+    return
+  }
+
+  try {
+    await apiDelete(`/memories/photos/${photo.id}`, token)
+
+    setPhotosByMemory((current) => ({
+      ...current,
+      [photo.memory_id]: (
+        current[photo.memory_id] || []
+      ).filter((item) => item.id !== photo.id),
+    }))
+
+    if (viewingPhoto?.id === photo.id) {
+      closePhotoViewer()
+    }
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : 'No pudimos eliminar la fotografía.'
+    )
+  }
+}
 
   return (
     <main className="memories-page">
@@ -458,25 +549,6 @@ export default function MemoriesPage() {
                     </span>
                   )}
 
-                  {(photosByMemory[memory.id]?.length || 0) > 0 && (
-                    <div className="memory-photo-strip">
-                      {photosByMemory[memory.id].map(
-                        (photo) => (
-                          <button
-                            key={photo.id}
-                            type="button"
-                            onClick={() => setViewingPhoto(photo)}
-                          >
-                            <img
-                              src={photo.url}
-                              alt={photo.original_filename}
-                            />
-                          </button>
-                        )
-                      )}
-                    </div>
-                  )}
-
                   <div className="memory-card-actions">
                     <label className="memory-photo-button">
                       <Images size={16} />
@@ -511,6 +583,47 @@ export default function MemoriesPage() {
                     </button>
                   </div>
                 </div>
+
+                {(photosByMemory[memory.id]?.length || 0) > 0 && (
+                  <div className="memory-photo-gallery">
+                    {photosByMemory[memory.id].map(
+                      (photo, index) => (
+                        <div
+                          key={photo.id}
+                          className="memory-photo-item"
+                        >
+                          <img
+                            src={photo.url}
+                            alt={photo.original_filename}
+                            onClick={() =>
+                              openPhotoViewer(
+                                photosByMemory[memory.id],
+                                index
+                              )
+                            }
+                          />
+
+                          <span className="memory-photo-date">
+                            {formatDate(photo.uploaded_at)}
+                          </span>
+
+                          <button
+                            className="memory-photo-delete"
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              void handleDeletePhoto(photo)
+                            }}
+                            aria-label="Eliminar fotografía"
+                            title="Eliminar fotografía"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      )
+                    )}
+                  </div>
+                )}
               </article>
             ))}
           </div>
@@ -676,7 +789,7 @@ export default function MemoriesPage() {
       {viewingPhoto && (
         <div
           className="memory-modal-overlay"
-          onClick={() => setViewingPhoto(null)}
+          onClick={closePhotoViewer}
         >
           <section
             className="photo-viewer"
@@ -684,129 +797,44 @@ export default function MemoriesPage() {
           >
             <button
               className="memory-modal-close"
-              onClick={() => setViewingPhoto(null)}
+              onClick={closePhotoViewer}
               aria-label="Cerrar fotografía"
             >
               <X size={21} />
             </button>
+            {viewingPhotos.length > 1 && (
+              <button
+                className="photo-carousel-arrow photo-carousel-prev"
+                type="button"
+                onClick={showPreviousPhoto}
+                aria-label="Fotografía anterior"
+              >
+                <ChevronLeft size={28} />
+              </button>
+            )}
+
             <img
               src={viewingPhoto.url}
               alt={viewingPhoto.original_filename}
             />
-          </section>
-        </div>
-      )}
-            {selectedMemory && (
-        <div className="memory-modal-overlay">
-          <section className="memory-modal">
-            <button
-              className="memory-modal-close"
-              onClick={() => {
-                selectedFiles.forEach((item) =>
-                  URL.revokeObjectURL(item.url)
-                )
-                setSelectedFiles([])
-                setSelectedMemory(null)
-              }}
-              aria-label="Cerrar galería"
-            >
-              <X size={21} />
-            </button>
 
-            <span className="memories-eyebrow">
-              <Images size={15} />
-              NUESTRAS FOTOGRAFÍAS
-            </span>
-
-            <h2>Agregar fotografías</h2>
-
-            <p>
-              Selecciona los momentos que quieres guardar en:
-              {' '}
-              <strong>{selectedMemory.title}</strong>
-            </p>
-
-            <label htmlFor="memory-photos">
-              Seleccionar imágenes
-            </label>
-
-            <input
-              id="memory-photos"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              onChange={(event) =>
-                handlePhotoSelection(
-                  selectedMemory,
-                  event.currentTarget.files
-                )
-              }
-            />
-
-            {selectedFiles.length > 0 && (
-              <>
-                <div className="memory-photo-preview">
-                  {selectedFiles.map((item, index) => (
-                    <img
-                      key={`${item.file.name}-${index}`}
-                      src={item.url}
-                      alt={item.file.name}
-                    />
-                  ))}
-                </div>
-
-                <p>
-                  {selectedFiles.length} fotografía(s) seleccionada(s).
-                </p>
-              </>
+            {viewingPhotos.length > 1 && (
+              <button
+                className="photo-carousel-arrow photo-carousel-next"
+                type="button"
+                onClick={showNextPhoto}
+                aria-label="Fotografía siguiente"
+              >
+                <ChevronRight size={28} />
+              </button>
             )}
 
-            {error && (
-              <div className="memories-error">{error}</div>
+            {viewingPhotos.length > 1 && (
+              <span className="photo-carousel-counter">
+                {viewingPhotoIndex + 1} / {viewingPhotos.length}
+              </span>
             )}
-
-            <button
-              className="memories-create-button memory-submit"
-              onClick={uploadSelectedPhotos}
-              disabled={
-                uploadingPhotos || selectedFiles.length === 0
-              }
-            >
-              {uploadingPhotos ? (
-                <LoaderCircle
-                  size={18}
-                  className="memories-spinner"
-                />
-              ) : (
-                <Images size={18} />
-              )}
-
-              {uploadingPhotos
-                ? 'Subiendo fotografías...'
-                : 'Guardar fotografías'}
-            </button>
           </section>
-        </div>
-      )}
-
-      {viewingPhoto && (
-        <div
-          className="memory-photo-lightbox"
-          onClick={() => setViewingPhoto(null)}
-        >
-          <button
-            className="memory-modal-close"
-            onClick={() => setViewingPhoto(null)}
-            aria-label="Cerrar fotografía"
-          >
-            <X size={24} />
-          </button>
-
-          <img
-            src={viewingPhoto.url}
-            alt={viewingPhoto.original_filename}
-            onClick={(event) => event.stopPropagation()}
-          />
         </div>
       )}
     </main>
