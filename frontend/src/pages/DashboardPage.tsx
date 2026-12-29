@@ -45,12 +45,18 @@ export default function DashboardPage() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    async function loadDashboard() {
+    let active = true
+
+    async function loadDashboard(showLoading = false) {
       const token = sessionStorage.getItem('access_token')
 
       if (!token) {
-        navigate('/login')
+        navigate('/login', { replace: true })
         return
+      }
+
+      if (showLoading) {
+        setLoading(true)
       }
 
       try {
@@ -59,20 +65,58 @@ export default function DashboardPage() {
           apiGet<UserResponse>('/auth/me', token),
         ])
 
-        setSpace(spaceData)
-        setUser(userData)
+        if (active) {
+          setSpace(spaceData)
+          setUser(userData)
+          setError('')
+        }
       } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'No pudimos cargar tu universo.'
-        )
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'No pudimos cargar tu universo.'
+          )
+        }
       } finally {
-        setLoading(false)
+        if (active) {
+          setLoading(false)
+        }
       }
     }
 
-    loadDashboard()
+    function refreshDashboard() {
+      void loadDashboard()
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'visible') {
+        refreshDashboard()
+      }
+    }
+
+    void loadDashboard(true)
+
+    const refreshInterval = window.setInterval(
+      refreshDashboard,
+      15_000
+    )
+
+    window.addEventListener('focus', refreshDashboard)
+    document.addEventListener(
+      'visibilitychange',
+      handleVisibilityChange
+    )
+
+    return () => {
+      active = false
+      window.clearInterval(refreshInterval)
+      window.removeEventListener('focus', refreshDashboard)
+      document.removeEventListener(
+        'visibilitychange',
+        handleVisibilityChange
+      )
+    }
   }, [navigate])
 
   function handleLogout() {
@@ -116,11 +160,13 @@ export default function DashboardPage() {
             Inicio
           </a>
 
-          <div className="dashboard-nav-disabled">
-            <Images size={19} />
-            Recuerdos
-            <span>Pronto</span>
-          </div>
+          <button
+  className="dashboard-nav-active"
+  onClick={() => navigate('/recuerdos')}
+>
+  <Images size={19} />
+  Recuerdos
+</button>
 
           <div className="dashboard-nav-disabled">
             <BookHeart size={19} />

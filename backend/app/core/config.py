@@ -22,10 +22,16 @@ class Settings(BaseSettings):
 
     access_token_expire_minutes: int = 30
 
+    supabase_url: str
+    supabase_secret_key: str
+
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore"
+        
     )
+    
 
 
 settings = Settings()

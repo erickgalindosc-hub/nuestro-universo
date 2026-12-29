@@ -46,3 +46,47 @@ export async function apiPost<T>(
 
   return response.json() as Promise<T>
 }
+
+
+export async function apiPatch<T>(
+  path: string,
+  data: unknown,
+  token?: string
+): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token && {
+        Authorization: `Bearer ${token}`,
+      }),
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json()
+    throw new Error(error.detail || 'Error al actualizar')
+  }
+
+  return response.json() as Promise<T>
+}
+
+export async function apiDelete(
+  path: string,
+  token?: string
+): Promise<void> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'DELETE',
+    headers: {
+      ...(token && {
+        Authorization: `Bearer ${token}`,
+      }),
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json()
+    throw new Error(error.detail || 'Error al eliminar')
+  }
+}
