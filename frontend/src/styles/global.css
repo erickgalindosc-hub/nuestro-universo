@@ -1,0 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+:root{font-family:'DM Sans',sans-serif;color:#f8f2ff;background:#0b0710;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 15% 15%,#54236a55,transparent 38%),radial-gradient(ellipse at 85% 70%,#32114d55,transparent 42%),#0b0710}
+.shell{min-height:100vh;overflow:hidden}nav{height:76px;max-width:1160px;margin:auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff13}nav strong,nav span{display:flex;align-items:center;gap:9px}nav strong{color:#e7c7ff}nav span{font-size:.8rem;color:#bba9c8;border:1px solid #8052a155;border-radius:30px;padding:8px 12px}
+.hero{min-height:calc(100vh - 130px);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:70px 22px}.hero small{display:flex;gap:8px;align-items:center;color:#d5a8fa;letter-spacing:.2em;font-weight:700}
+h1{font-family:'Playfair Display',serif;font-size:clamp(3rem,8vw,6.5rem);line-height:1.06;letter-spacing:-.045em;margin:26px 0 18px}h1 em{font-style:normal;color:#c084fc;text-shadow:0 0 36px #a855f755}
+.hero p{max-width:590px;color:#c4b5ce;font-size:1.08rem;line-height:1.8}.note{margin-top:50px;color:#9886a3;font-size:.78rem}footer{text-align:center;padding:22px;color:#88758f;font-size:.76rem}
+@media(max-width:600px){nav{height:66px;padding:0 17px}nav strong{font-size:.9rem}nav span{font-size:.7rem}.hero{padding:55px 20px}h1{font-size:clamp(2.8rem,14vw,4.2rem)}}

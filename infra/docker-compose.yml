@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    container_name: nuestro-universo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nuestro_universo
+      POSTGRES_USER: universo_app
+      POSTGRES_PASSWORD: local_dev_password_change_me
+    ports:
+      - "5432:5432"
+    volumes:
+      - universo_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U universo_app -d nuestro_universo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  universo_postgres_data:
