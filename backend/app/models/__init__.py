@@ -7,6 +7,7 @@ from app.models.album import Album
 from app.models.comment import Comment
 from app.models.space_member import SpaceMember
 from app.models.album_memory import AlbumMemory
+from app.models.invitation import Invitation
 
 __all__ = [
     "User",
@@ -17,4 +18,5 @@ __all__ = [
     "Album",
     "AlbumMemory",
     "Comment",
+    "Invitation",
 ]
