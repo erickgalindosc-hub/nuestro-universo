@@ -1,8 +1,464 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
-:root{font-family:'DM Sans',sans-serif;color:#f8f2ff;background:#0b0710;font-synthesis:none;text-rendering:optimizeLegibility}
-*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 15% 15%,#54236a55,transparent 38%),radial-gradient(ellipse at 85% 70%,#32114d55,transparent 42%),#0b0710}
-.shell{min-height:100vh;overflow:hidden}nav{height:76px;max-width:1160px;margin:auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff13}nav strong,nav span{display:flex;align-items:center;gap:9px}nav strong{color:#e7c7ff}nav span{font-size:.8rem;color:#bba9c8;border:1px solid #8052a155;border-radius:30px;padding:8px 12px}
-.hero{min-height:calc(100vh - 130px);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:70px 22px}.hero small{display:flex;gap:8px;align-items:center;color:#d5a8fa;letter-spacing:.2em;font-weight:700}
-h1{font-family:'Playfair Display',serif;font-size:clamp(3rem,8vw,6.5rem);line-height:1.06;letter-spacing:-.045em;margin:26px 0 18px}h1 em{font-style:normal;color:#c084fc;text-shadow:0 0 36px #a855f755}
-.hero p{max-width:590px;color:#c4b5ce;font-size:1.08rem;line-height:1.8}.note{margin-top:50px;color:#9886a3;font-size:.78rem}footer{text-align:center;padding:22px;color:#88758f;font-size:.76rem}
-@media(max-width:600px){nav{height:66px;padding:0 17px}nav strong{font-size:.9rem}nav span{font-size:.7rem}.hero{padding:55px 20px}h1{font-size:clamp(2.8rem,14vw,4.2rem)}}
+* {
+   box-sizing: border-box;
+}
+
+html {
+   background: #0b0710;
+}
+
+body {
+   margin: 0;
+   min-width: 320px;
+   min-height: 100vh;
+   background: #0b0710;
+   color: #f8f2ff;
+   font-family: Inter, Arial, sans-serif;
+}
+
+button,
+input {
+   font: inherit;
+}
+
+.shell {
+   min-height: 100vh;
+   display: flex;
+   flex-direction: column;
+   overflow: hidden;
+   background:
+     radial-gradient(ellipse at 50% 38%, #632b8050, transparent 45%),
+     radial-gradient(ellipse at 10% 90%, #54236a45, transparent 35%),
+     #0b0710;
+}
+
+.shell nav {
+   width: min(1160px, 100%);
+   height: 76px;
+   margin: 0 auto;
+   padding: 0 28px;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   border-bottom: 1px solid #ffffff13;
+}
+
+.shell nav strong,
+.shell nav span {
+   display: flex;
+   align-items: center;
+   gap: 9px;
+}
+
+.shell nav strong {
+   color: #e7c7ff;
+   font-size: 1.05rem;
+}
+
+.shell nav span {
+   padding: 8px 12px;
+   border: 1px solid #8052a155;
+   border-radius: 30px;
+   color: #cbb8d8;
+   font-size: 0.78rem;
+}
+
+.hero {
+   width: min(900px, calc(100% - 40px));
+   margin: auto;
+   padding: 90px 0;
+   text-align: center;
+}
+
+.hero small {
+   display: inline-flex;
+   align-items: center;
+   gap: 8px;
+   color: #d5a8fa;
+   font-size: 0.72rem;
+   font-weight: 700;
+   letter-spacing: 0.18em;
+}
+
+.hero h1 {
+   margin: 24px 0 22px;
+   font-family: 'Playfair Display', Georgia, serif;
+   font-size: clamp(3.2rem, 8vw, 6.2rem);
+   line-height: 1.04;
+   font-weight: 700;
+}
+
+.hero h1 em {
+   color: #c084fc;
+   font-style: normal;
+   text-shadow: 0 0 35px #a855f744;
+}
+
+.hero p {
+   max-width: 650px;
+   margin: 0 auto;
+   color: #c4b5ce;
+   font-size: clamp(1rem, 2vw, 1.15rem);
+   line-height: 1.8;
+}
+
+.note {
+   width: fit-content;
+   margin: 32px auto 0;
+   padding: 12px 18px;
+   border: 1px solid #c084fc30;
+   border-radius: 30px;
+   background: #a855f710;
+   color: #d8b4fe;
+   font-size: 0.84rem;
+}
+
+.shell footer {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   padding: 22px;
+   border-top: 1px solid #ffffff13;
+   color: #9886a3;
+   font-size: 0.76rem;
+}
+
+@media (max-width: 600px) {
+   .shell nav {
+     height: 66px;
+     padding: 0 17px;
+   }
+
+   .shell nav strong {
+     font-size: 0.9rem;
+   }
+
+   .shell nav span {
+     font-size: 0.68rem;
+   }
+
+   .hero {
+     width: calc(100% - 30px);
+     padding: 55px 0;
+   }
+
+   .hero h1 {
+     font-size: 3.1rem;
+   }
+
+   .hero p {
+     font-size: 0.95rem;
+   }
+}
+
+/* =====================================
+   PÁGINA DE INVITACIÓN
+===================================== */
+
+.invitation-page {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 50% 38%, #632b8050, transparent 45%),
+    radial-gradient(ellipse at 10% 90%, #54236a45, transparent 35%),
+    #0b0710;
+  color: #f8f2ff;
+}
+
+.invitation-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image:
+    radial-gradient(2px 2px at 20% 25%, #fff, transparent),
+    radial-gradient(2px 2px at 75% 18%, #d9b5ff, transparent),
+    radial-gradient(1px 1px at 60% 70%, #fff, transparent),
+    radial-gradient(2px 2px at 85% 82%, #fff, transparent),
+    radial-gradient(1px 1px at 12% 65%, #d9b5ff, transparent);
+  background-size: 260px 260px;
+}
+
+.invitation-header {
+  position: relative;
+  z-index: 1;
+  width: min(1160px, 100%);
+  height: 76px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff13;
+}
+
+.invitation-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #e7c7ff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.invitation-private {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #8052a155;
+  border-radius: 30px;
+  color: #cbb8d8;
+  font-size: 0.78rem;
+}
+
+.invitation-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 55px 20px;
+}
+
+.invitation-card {
+  width: min(100%, 510px);
+  padding: 42px;
+  border: 1px solid #c084fc30;
+  border-radius: 25px;
+  background: linear-gradient(145deg, #21152deF, #130d1bee);
+  box-shadow: 0 25px 100px #0008, 0 0 55px #a855f715;
+  text-align: center;
+  backdrop-filter: blur(15px);
+}
+
+.invitation-icon {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #c084fc55;
+  border-radius: 50%;
+  background: #a855f71c;
+  color: #d8a8ff;
+  box-shadow: 0 0 35px #a855f72a;
+}
+
+.invitation-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #d5a8fa;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.invitation-card h1 {
+  margin: 19px 0 14px;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 7vw, 3.7rem);
+  line-height: 1.12;
+}
+
+.invitation-card h1 em {
+  display: block;
+  color: #c084fc;
+  font-style: normal;
+  text-shadow: 0 0 30px #a855f744;
+}
+
+.invitation-description,
+.invitation-success > p {
+  color: #c4b5ce;
+  font-size: 0.94rem;
+  line-height: 1.8;
+}
+
+.invitation-divider {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 27px 0;
+  color: #c084fc;
+}
+
+.invitation-divider span {
+  height: 1px;
+  flex: 1;
+  background: #c084fc35;
+}
+
+.invitation-form {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 11px;
+}
+
+.invitation-form label {
+  margin-top: 5px;
+  color: #e5d5ef;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.invitation-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 15px;
+  border: 1px solid #ffffff20;
+  border-radius: 11px;
+  outline: none;
+  background: #0c0812;
+  color: #fff;
+  font: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.invitation-form input::placeholder {
+  color: #796b83;
+}
+
+.invitation-form input:focus {
+  border-color: #b77be9;
+  box-shadow: 0 0 0 3px #a855f722;
+}
+
+.invitation-submit {
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #8b45c5, #b56be5);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, filter 0.2s;
+}
+
+.invitation-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+
+.invitation-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.invitation-spinner {
+  animation: invitation-spin 1s linear infinite;
+}
+
+@keyframes invitation-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.invitation-error {
+  padding: 12px;
+  border: 1px solid #f8717155;
+  border-radius: 10px;
+  background: #ef444415;
+  color: #fca5a5;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.invitation-hint {
+  margin: 22px 0 0;
+  color: #9b8aa5;
+  font-size: 0.73rem;
+  line-height: 1.6;
+}
+
+.invitation-success-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 25px;
+  color: #d8b4fe;
+  font-weight: 600;
+}
+
+.invitation-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 22px;
+  color: #9886a3;
+  font-size: 0.76rem;
+}
+
+@media (max-width: 600px) {
+  .invitation-header {
+    height: 66px;
+    padding: 0 17px;
+  }
+
+  .invitation-brand {
+    font-size: 0.9rem;
+  }
+
+  .invitation-private {
+    font-size: 0.68rem;
+  }
+
+  .invitation-content {
+    padding: 35px 15px;
+  }
+
+  .invitation-card {
+    padding: 30px 22px;
+    border-radius: 20px;
+  }
+
+  .invitation-card h1 {
+    font-size: 2.8rem;
+  }
+}
+/* VISIBILIDAD DE CONTRASEÑAS */
+
+.password-field {
+  position: relative;
+  width: 100%;
+}
+
+.password-field input {
+  padding-right: 48px !important;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: none;
+  background: transparent;
+  color: #b99acb;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.password-toggle:hover {
+  color: #e2b8ff;
+}
