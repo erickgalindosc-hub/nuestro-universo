@@ -10,6 +10,8 @@ import {
   EyeOff,
 } from 'lucide-react'
 import { apiGet, apiPost } from '../services/api'
+import { useNavigate } from 'react-router-dom'
+
 
 interface TokenResponse {
   access_token: string
@@ -30,6 +32,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [user, setUser] = useState<UserResponse | null>(null)
+  const navigate = useNavigate()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -52,7 +55,8 @@ export default function LoginPage() {
         result.access_token
       )
 
-      setUser(currentUser)
+     setUser(currentUser)
+navigate('/dashboard')
     } catch (err) {
       sessionStorage.removeItem('access_token')
 

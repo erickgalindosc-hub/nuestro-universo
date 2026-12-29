@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.v1.routes.health import router as health_router
 from app.api.v1.routes.auth import router as auth_router
 from app.api.v1.routes.invitations import router as invitations_router
+from app.api.v1.routes.spaces import router as spaces_router
 
 api_router = APIRouter()
 
@@ -21,4 +22,10 @@ api_router.include_router(
     invitations_router,
     prefix="/invitations",
     tags=["Invitations"],
+)
+
+api_router.include_router(
+    spaces_router,
+    prefix="/spaces",
+    tags=["Spaces"],
 )
