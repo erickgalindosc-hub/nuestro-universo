@@ -1,5 +1,9 @@
 
-import { useEffect, useState } from 'react'
+import {
+  useEffect,
+  useState,
+  type FormEvent,
+} from 'react'
 import {
   Heart,
   Home,
@@ -10,9 +14,12 @@ import {
   Sparkles,
   LoaderCircle,
   LockKeyhole,
+  UserPlus,
+  Copy,
+  MessageCircle,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { apiGet } from '../services/api'
+import { apiGet, apiPost } from '../services/api'
 
 interface SpaceMember {
   id: string
@@ -36,6 +43,12 @@ interface UserResponse {
   is_active: boolean
 }
 
+interface InvitationCreated {
+  invited_email: string
+  token: string
+  expires_at: string
+}
+
 export default function DashboardPage() {
   const navigate = useNavigate()
 
@@ -43,6 +56,12 @@ export default function DashboardPage() {
   const [user, setUser] = useState<UserResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [showInvite, setShowInvite] = useState(false)
+  const [inviteEmail, setInviteEmail] = useState('')
+  const [inviteLoading, setInviteLoading] = useState(false)
+  const [inviteError, setInviteError] = useState('')
+  const [inviteUrl, setInviteUrl] = useState('')
+  const [copyStatus, setCopyStatus] = useState('')
 
   useEffect(() => {
     let active = true
@@ -124,6 +143,69 @@ export default function DashboardPage() {
     navigate('/login')
   }
 
+  function closeInviteModal() {
+    setShowInvite(false)
+    setInviteEmail('')
+    setInviteError('')
+    setInviteUrl('')
+    setCopyStatus('')
+  }
+
+  async function handleCreateInvitation(
+    event: FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault()
+
+    const token = sessionStorage.getItem('access_token')
+
+    if (!token) {
+      navigate('/login', { replace: true })
+      return
+    }
+
+    setInviteLoading(true)
+    setInviteError('')
+    setInviteUrl('')
+    setCopyStatus('')
+
+    try {
+      const result = await apiPost<InvitationCreated>(
+        '/invitations',
+        { email: inviteEmail.trim().toLowerCase() },
+        token
+      )
+
+      const url = `${window.location.origin}/invitacion/${encodeURIComponent(result.token)}`
+      setInviteUrl(url)
+    } catch (err) {
+      setInviteError(
+        err instanceof Error
+          ? err.message
+          : 'No pudimos crear la invitación.'
+      )
+    } finally {
+      setInviteLoading(false)
+    }
+  }
+
+  async function handleCopyInvitation() {
+    try {
+      await navigator.clipboard.writeText(inviteUrl)
+      setCopyStatus('Enlace copiado.')
+    } catch {
+      setCopyStatus('No pudimos copiar el enlace.')
+    }
+  }
+
+  function handleWhatsAppInvitation() {
+    const text = `Hola, te invito a Nuestro Universo:\n${inviteUrl}`
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(text)}`,
+      '_blank',
+      'noopener,noreferrer'
+    )
+  }
+
   if (loading) {
     return (
       <main className="dashboard-loading">
@@ -186,6 +268,16 @@ export default function DashboardPage() {
             <LockKeyhole size={17} />
             <span>Espacio privado</span>
           </div>
+
+          {space.my_role === 'owner' && (
+            <button
+              className="dashboard-invite-button"
+              onClick={() => setShowInvite(true)}
+            >
+              <UserPlus size={18} />
+              Invitar a alguien
+            </button>
+          )}
 
           <button
             className="dashboard-logout"
@@ -294,6 +386,116 @@ export default function DashboardPage() {
           </section>
         </div>
       </section>
+      {showInvite && (
+        <div className="memory-modal-overlay">
+          <section className="memory-modal dashboard-invite-modal">
+            <button
+              className="memory-modal-close"
+              onClick={closeInviteModal}
+              aria-label="Cerrar invitación"
+            >
+              X
+            </button>
+
+            <span className="dashboard-eyebrow">
+              <Heart size={14} />
+              INVITACIÓN PRIVADA
+            </span>
+
+            <h2>Invitar a alguien</h2>
+            <p>
+              Genera un enlace privado para que la persona pueda
+              crear su cuenta y unirse a tu espacio.
+            </p>
+
+            {!inviteUrl ? (
+              <form
+                className="dashboard-invite-form"
+                onSubmit={handleCreateInvitation}
+              >
+                <label htmlFor="invite-email">
+                  Correo electrónico
+                </label>
+                <input
+                  id="invite-email"
+                  type="email"
+                  value={inviteEmail}
+                  onChange={(event) =>
+                    setInviteEmail(event.target.value)
+                  }
+                  placeholder="correo@ejemplo.com"
+                  required
+                />
+
+                {inviteError && (
+                  <div className="dashboard-invite-error">
+                    {inviteError}
+                  </div>
+                )}
+
+                <button
+                  className="dashboard-invite-submit"
+                  type="submit"
+                  disabled={inviteLoading}
+                >
+                  {inviteLoading ? (
+                    <>
+                      <LoaderCircle
+                        className="dashboard-spinner"
+                        size={18}
+                      />
+                      Generando enlace...
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus size={18} />
+                      Generar invitación
+                    </>
+                  )}
+                </button>
+              </form>
+            ) : (
+              <div className="dashboard-invite-result">
+                <p>La invitación fue creada correctamente.</p>
+
+                <input
+                  className="dashboard-invite-link"
+                  value={inviteUrl}
+                  readOnly
+                  onFocus={(event) =>
+                    event.currentTarget.select()
+                  }
+                />
+
+                <div className="dashboard-invite-actions">
+                  <button
+                    type="button"
+                    onClick={handleCopyInvitation}
+                  >
+                    <Copy size={18} />
+                    Copiar enlace
+                  </button>
+
+                  <button
+                    className="dashboard-whatsapp-button"
+                    type="button"
+                    onClick={handleWhatsAppInvitation}
+                  >
+                    <MessageCircle size={18} />
+                    Enviar por WhatsApp
+                  </button>
+                </div>
+
+                {copyStatus && (
+                  <div className="dashboard-invite-status">
+                    {copyStatus}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </main>
   )
 }

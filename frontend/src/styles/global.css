@@ -1099,6 +1099,24 @@ input {
   color: #fca5a5;
 }
 
+.dashboard-invite-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid #c084fc55;
+  border-radius: 10px;
+  background: #a855f718;
+  color: #d8b4fe;
+  font: inherit;
+  cursor: pointer;
+}
+
+.dashboard-invite-button:hover {
+  background: #a855f72a;
+}
+
 /* MAIN */
 
 .dashboard-main {
@@ -1382,6 +1400,105 @@ input {
 
 .dashboard-spinner {
   animation: invitation-spin 1s linear infinite;
+}
+
+.dashboard-invite-modal {
+  max-width: 590px;
+}
+
+.dashboard-invite-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard-invite-form label {
+  color: #e5d5ef;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.dashboard-invite-form input,
+.dashboard-invite-link {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #ffffff20;
+  border-radius: 10px;
+  outline: none;
+  background: #0c0812;
+  color: #fff;
+  font: inherit;
+}
+
+.dashboard-invite-submit {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #8b45c5, #b56be5);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dashboard-invite-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.dashboard-invite-error,
+.dashboard-invite-status {
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 0.82rem;
+}
+
+.dashboard-invite-error {
+  border: 1px solid #f8717155;
+  background: #ef444415;
+  color: #fca5a5;
+}
+
+.dashboard-invite-status {
+  margin-top: 12px;
+  background: #a855f718;
+  color: #d8b4fe;
+}
+
+.dashboard-invite-result p {
+  color: #c4b5ce;
+}
+
+.dashboard-invite-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.dashboard-invite-actions button {
+  flex: 1;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff10;
+  color: #f8f2ff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.dashboard-invite-actions .dashboard-whatsapp-button {
+  background: #25d366;
+  color: #07170b;
+  font-weight: 700;
 }
 
 /* RESPONSIVE */
